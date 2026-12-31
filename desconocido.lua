@@ -3,8 +3,8 @@
 local CoreGui = game:GetService("CoreGui")
 local Players = game:GetService("Players")
 local LocalPlayer = Players.LocalPlayer
-local Lighting = game:GetService("Lighting")
 local Workspace = game:GetService("Workspace")
+local RunService = game:GetService("RunService")
 
 local Success, WindUI = pcall(function()
     return loadstring(game:HttpGet("https://github.com/Footagesus/WindUI/releases/download/1.6.66/main.lua"))()
@@ -19,8 +19,6 @@ if not game:IsLoaded() then
     game.Loaded:Wait()
 end
 
-local RunService = game:GetService("RunService")
-local UserInputService = game:GetService("UserInputService")
 local Camera = Workspace.CurrentCamera
 
 -- ==========================================
@@ -31,11 +29,9 @@ getgenv().MortyState = {
     AimbotSmooth = 5,
     NoRecoil = false,
     FloatButton = false,
-
     ESP_Enemies = false,
     ESP_Names   = false,
     ESP_Weapons = false,
-
     ProtectedPlayers = {},
 }
 
@@ -105,48 +101,7 @@ local Window = WindUI:CreateWindow({
 WindUI:SetTheme("Dark")
 
 -- ==========================================
--- ⚪ FORZAR FONDO BLANCO (LIGHT MODE MANUAL)
--- ==========================================
-task.spawn(function()
-    task.wait(0.5)
-    pcall(function()
-        -- Buscar el ScreenGui principal de WindUI
-        local windGui = nil
-        for _, g in ipairs(CoreGui:GetChildren()) do
-            if g.Name:lower():find("windui") or g.Name:lower():find("wind") then
-                windGui = g
-                break
-            end
-        end
-        if not windGui then
-            for _, g in ipairs(LocalPlayer:WaitForChild("PlayerGui"):GetChildren()) do
-                if g.Name:lower():find("windui") or g.Name:lower():find("wind") then
-                    windGui = g
-                    break
-                end
-            end
-        end
-
-        if windGui then
-            -- Cambiar fondos de todos los frames principales a blanco
-            for _, obj in ipairs(windGui:GetDescendants()) do
-                if obj:IsA("Frame") or obj:IsA("ScrollingFrame") then
-                    -- Fondo blanco
-                    obj.BackgroundColor3 = Color3.fromRGB(245, 245, 245)
-                    obj.BackgroundTransparency = 0
-                elseif obj:IsA("TextLabel") or obj:IsA("TextButton") or obj:IsA("TextBox") then
-                    -- Texto oscuro
-                    obj.TextColor3 = Color3.fromRGB(30, 30, 30)
-                elseif obj:IsA("UIStroke") then
-                    obj.Color = Color3.fromRGB(200, 200, 200)
-                end
-            end
-        end
-    end)
-end)
-
--- ==========================================
--- 📋 PESTAÑAS DEL HUB
+-- 📋 PESTAÑAS
 -- ==========================================
 
 -- 1. GRACIAS
@@ -161,11 +116,8 @@ GraciasTab:Paragraph({
     Desc = "OWER CESAR"
 })
 
--- ==========================================
 -- 2. COMBATE
--- ==========================================
 local CombatTab = Window:Tab({ Title = "Combat", Icon = "target" })
-
 CombatTab:Section({ Title = "Aimbot Legit & No Recoil" })
 CombatTab:Toggle({
     Title = "Activar Aimbot Legit",
@@ -191,9 +143,7 @@ CombatTab:Toggle({
     Callback = function(s) getgenv().MortyState.FloatButton = s end
 })
 
--- ==========================================
 -- 🛡️ PROTECCIÓN DE AMIGOS
--- ==========================================
 CombatTab:Section({
     Title = "🛡️ Proteger Amigos (No Aimbot)",
     Desc = "Activa el switch en los jugadores que NO quieras que el aimbot apunte"
@@ -226,15 +176,11 @@ local function AddPlayerToggle(player)
 end
 
 for _, p in ipairs(Players:GetPlayers()) do
-    if p ~= LocalPlayer then
-        AddPlayerToggle(p)
-    end
+    if p ~= LocalPlayer then AddPlayerToggle(p) end
 end
 
 Players.PlayerAdded:Connect(function(p)
-    if p ~= LocalPlayer then
-        AddPlayerToggle(p)
-    end
+    if p ~= LocalPlayer then AddPlayerToggle(p) end
 end)
 
 Players.PlayerRemoving:Connect(function(p)
@@ -247,42 +193,33 @@ CombatTab:Button({
     Desc = "Vuelve a escanear el servidor por jugadores nuevos",
     Callback = function()
         for _, p in ipairs(Players:GetPlayers()) do
-            if p ~= LocalPlayer then
-                AddPlayerToggle(p)
-            end
+            if p ~= LocalPlayer then AddPlayerToggle(p) end
         end
         WindUI:Notify({ Title = "Lista Actualizada", Content = "Jugadores escaneados", Duration = 3, Icon = "check" })
     end
 })
 
--- ==========================================
 -- 3. VISUAL
--- ==========================================
 local VisualTab = Window:Tab({ Title = "Visual", Icon = "eye" })
-
 VisualTab:Section({ Title = "ESP - Ver Enemigos" })
-
 VisualTab:Toggle({
     Title = "Ver Enemigos",
     Desc = "Resalta a los enemigos con una caja dorada",
     Value = false,
     Callback = function(s) getgenv().MortyState.ESP_Enemies = s end
 })
-
 VisualTab:Toggle({
     Title = "Ver Nombre",
     Desc = "Muestra el nombre del jugador arriba de la cabeza",
     Value = false,
     Callback = function(s) getgenv().MortyState.ESP_Names = s end
 })
-
 VisualTab:Toggle({
     Title = "Ver Arma",
     Desc = "Muestra el arma que lleva y su rareza (color)",
     Value = false,
     Callback = function(s) getgenv().MortyState.ESP_Weapons = s end
 })
-
 VisualTab:Section({ Title = "Leyenda de Rarezas" })
 VisualTab:Paragraph({
     Title = "🎨 Colores de Rareza",
@@ -290,16 +227,14 @@ VisualTab:Paragraph({
 })
 
 -- ==========================================
--- LOOPS Y MECANISMOS
+-- 🔁 LOOP PRINCIPAL
 -- ==========================================
 task.spawn(function()
     task.wait(1)
 
-    -- ==========================================
-    -- 🎯 BOTÓN FLOTANTE
-    -- ==========================================
+    -- Botón Flotante
     local FloatGui = Instance.new("ScreenGui")
-    FloatGui.Name = "DesconocidoFloatAimbotGui"
+    FloatGui.Name = "DesconocidoFloatGui"
     FloatGui.ResetOnSpawn = false
     FloatGui.Enabled = false
     pcall(function() FloatGui.Parent = CoreGui end)
@@ -345,9 +280,7 @@ task.spawn(function()
 
     updateFloatBtn()
 
-    -- ==========================================
-    -- 🖼️ ESP GUI
-    -- ==========================================
+    -- ESP GUI
     local ESP_GUI = Instance.new("ScreenGui")
     ESP_GUI.Name = "DesconocidoESP_Gui"
     ESP_GUI.ResetOnSpawn = false
@@ -369,7 +302,6 @@ task.spawn(function()
 
     local function CreateESPFor(player)
         if ESP_Cache[player] then return ESP_Cache[player] end
-
         local c = {}
 
         local box = Instance.new("Frame")
@@ -378,12 +310,10 @@ task.spawn(function()
         box.BorderSizePixel = 0
         box.Visible = false
         box.Parent = ESP_GUI
-
         local stroke = Instance.new("UIStroke", box)
         stroke.Color = Color3.fromRGB(255, 215, 0)
         stroke.Thickness = 1.5
         stroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
-
         c.box = box
 
         local nameLabel = Instance.new("TextLabel")
@@ -398,7 +328,6 @@ task.spawn(function()
         nameLabel.Size = UDim2.new(0, 120, 0, 16)
         nameLabel.Visible = false
         nameLabel.Parent = ESP_GUI
-
         c.nameLabel = nameLabel
 
         local weaponLabel = Instance.new("TextLabel")
@@ -413,16 +342,12 @@ task.spawn(function()
         weaponLabel.Size = UDim2.new(0, 140, 0, 14)
         weaponLabel.Visible = false
         weaponLabel.Parent = ESP_GUI
-
         c.weaponLabel = weaponLabel
 
         ESP_Cache[player] = c
         return c
     end
 
-    -- ==========================================
-    -- 🔁 LOOP PRINCIPAL
-    -- ==========================================
     RunService.RenderStepped:Connect(function()
         pcall(function()
             FloatGui.Enabled = getgenv().MortyState.FloatButton
@@ -430,8 +355,7 @@ task.spawn(function()
 
             -- AIMBOT
             if getgenv().MortyState.LegitAimbot then
-                local closest = nil
-                local shortestDist = 130
+                local closest, shortestDist = nil, 130
                 local screenCenter = Vector2.new(Camera.ViewportSize.X / 2, Camera.ViewportSize.Y / 2)
                 local protected = getgenv().MortyState.ProtectedPlayers or {}
 
@@ -507,7 +431,6 @@ task.spawn(function()
 
                     if hrp and head and hum and hum.Health > 0 then
                         local c = ESP_Cache[p] or CreateESPFor(p)
-
                         local headPos, onHead = Camera:WorldToViewportPoint(head.Position + Vector3.new(0, 0.8, 0))
                         local footPos, onFoot = Camera:WorldToViewportPoint(char:GetPivot().Position - Vector3.new(0, 2.5, 0))
 
@@ -518,7 +441,6 @@ task.spawn(function()
                                 local height  = bottomY - topY
                                 local width   = height * 0.55
                                 local posX    = headPos.X - (width / 2)
-
                                 c.box.Visible  = true
                                 c.box.Position = UDim2.new(0, posX, 0, topY)
                                 c.box.Size     = UDim2.new(0, width, 0, height)
@@ -530,4 +452,44 @@ task.spawn(function()
                                 c.nameLabel.Visible    = true
                                 c.nameLabel.Text       = p.DisplayName
                                 c.nameLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
-                                c.nameLab
+                                c.nameLabel.Position   = UDim2.new(0, headPos.X - 60, 0, headPos.Y - 42)
+                            else
+                                c.nameLabel.Visible = false
+                            end
+
+                            if getgenv().MortyState.ESP_Weapons then
+                                local tool = char:FindFirstChildOfClass("Tool")
+                                if tool then
+                                    local info = GetWeaponInfo(tool.Name)
+                                    c.weaponLabel.Visible    = true
+                                    c.weaponLabel.Text       = tool.Name .. " [" .. (info and info.name or "Común") .. "]"
+                                    c.weaponLabel.TextColor3 = info and info.color or Color3.fromRGB(180, 180, 180)
+                                    c.weaponLabel.Position   = UDim2.new(0, headPos.X - 70, 0, headPos.Y - 26)
+                                else
+                                    c.weaponLabel.Visible = false
+                                end
+                            else
+                                c.weaponLabel.Visible = false
+                            end
+                        else
+                            c.box.Visible = false
+                            c.nameLabel.Visible = false
+                            c.weaponLabel.Visible = false
+                        end
+                    else
+                        local c = ESP_Cache[p]
+                        if c then
+                            c.box.Visible = false
+                            c.nameLabel.Visible = false
+                            c.weaponLabel.Visible = false
+                        end
+                    end
+                end
+            end
+        end)
+    end)
+
+    Players.PlayerRemoving:Connect(function(plr)
+        DestroyESPFor(plr)
+    end)
+end)
