@@ -1,4 +1,5 @@
--- [[ DESCONOCIDO HUB - PRO ]] --
+-- [[ DESCONOCIDO HUB - PRO EDITION (LOGO EN TODAS LAS PESTAÑAS) ]] --
+
 local CoreGui = game:GetService("CoreGui")
 local Players = game:GetService("Players")
 local LocalPlayer = Players.LocalPlayer
@@ -8,41 +9,60 @@ local RunService = game:GetService("RunService")
 local Success, WindUI = pcall(function()
     return loadstring(game:HttpGet("https://github.com/Footagesus/WindUI/releases/download/1.6.66/main.lua"))()
 end)
-if not Success or not WindUI then return end
-if not game:IsLoaded() then game.Loaded:Wait() end
+
+if not Success or not WindUI then
+    warn("Fallo al cargar WindUI.")
+    return
+end
+
+if not game:IsLoaded() then
+    game.Loaded:Wait()
+end
+
 local Camera = Workspace.CurrentCamera
 
+-- ==========================================
+-- VARIABLES DE ESTADO
+-- ==========================================
 getgenv().MortyState = {
-    LegitAimbot = false, AimbotSmooth = 5, NoRecoil = false,
-    FloatButton = false, ESP_Enemies = false, ESP_Names = false,
-    ESP_Weapons = false, ProtectedPlayers = {},
+    LegitAimbot = false,
+    AimbotSmooth = 5,
+    NoRecoil = false,
+    FloatButton = false,
+    ESP_Enemies = false,
+    ESP_Names   = false,
+    ESP_Weapons = false,
+    ProtectedPlayers = {},
 }
 
 local ElectricBlue = Color3.fromRGB(0, 160, 255)
 local LOGO_ID = "rbxassetid://138329141362911"
 
+-- ==========================================
+-- 🎨 COLORES POR RAREZA DE ARMA
+-- ==========================================
 local WeaponRarity = {
-    ["M249"] = { color = Color3.fromRGB(255, 40, 40), name = "Omega" },
-    ["Anaconda"] = { color = Color3.fromRGB(255, 40, 40), name = "Omega" },
-    ["AWP"] = { color = Color3.fromRGB(255, 40, 40), name = "Omega" },
-    ["AK-47"] = { color = Color3.fromRGB(255, 200, 0), name = "Legendaria" },
-    ["RPG"] = { color = Color3.fromRGB(255, 200, 0), name = "Legendaria" },
-    ["Remington"] = { color = Color3.fromRGB(255, 200, 0), name = "Legendaria" },
-    ["M16"] = { color = Color3.fromRGB(255, 200, 0), name = "Legendaria" },
-    ["MP5"] = { color = Color3.fromRGB(255, 200, 0), name = "Legendaria" },
-    ["AUG"] = { color = Color3.fromRGB(255, 200, 0), name = "Legendaria" },
-    ["Pumpkin Launcher"] = { color = Color3.fromRGB(255, 200, 0), name = "Legendaria" },
-    ["Crossbow"] = { color = Color3.fromRGB(255, 200, 0), name = "Legendaria" },
-    ["Draco"] = { color = Color3.fromRGB(160, 60, 255), name = "Épica" },
-    ["Skorpion"] = { color = Color3.fromRGB(160, 60, 255), name = "Épica" },
-    ["M24"] = { color = Color3.fromRGB(160, 60, 255), name = "Épica" },
-    ["Double Barrel"] = { color = Color3.fromRGB(160, 60, 255), name = "Épica" },
-    ["Firework Launcher"] = { color = Color3.fromRGB(160, 60, 255), name = "Épica" },
-    ["Glock"] = { color = Color3.fromRGB(60, 140, 255), name = "Rara" },
-    ["P226"] = { color = Color3.fromRGB(60, 140, 255), name = "Rara" },
-    ["Hunting Rifle"] = { color = Color3.fromRGB(60, 140, 255), name = "Rara" },
-    ["Uzi"] = { color = Color3.fromRGB(60, 140, 255), name = "Rara" },
-    ["Sawnoff"] = { color = Color3.fromRGB(60, 140, 255), name = "Rara" },
+    ["M249"]              = { color = Color3.fromRGB(255, 40, 40),    name = "Omega"     },
+    ["Anaconda"]          = { color = Color3.fromRGB(255, 40, 40),    name = "Omega"     },
+    ["AWP"]               = { color = Color3.fromRGB(255, 40, 40),    name = "Omega"     },
+    ["AK-47"]             = { color = Color3.fromRGB(255, 200, 0),    name = "Legendaria" },
+    ["RPG"]               = { color = Color3.fromRGB(255, 200, 0),    name = "Legendaria" },
+    ["Remington"]         = { color = Color3.fromRGB(255, 200, 0),    name = "Legendaria" },
+    ["M16"]               = { color = Color3.fromRGB(255, 200, 0),    name = "Legendaria" },
+    ["MP5"]               = { color = Color3.fromRGB(255, 200, 0),    name = "Legendaria" },
+    ["AUG"]               = { color = Color3.fromRGB(255, 200, 0),    name = "Legendaria" },
+    ["Pumpkin Launcher"]  = { color = Color3.fromRGB(255, 200, 0),    name = "Legendaria" },
+    ["Crossbow"]          = { color = Color3.fromRGB(255, 200, 0),    name = "Legendaria" },
+    ["Draco"]             = { color = Color3.fromRGB(160, 60, 255),   name = "Épica" },
+    ["Skorpion"]          = { color = Color3.fromRGB(160, 60, 255),   name = "Épica" },
+    ["M24"]               = { color = Color3.fromRGB(160, 60, 255),   name = "Épica" },
+    ["Double Barrel"]     = { color = Color3.fromRGB(160, 60, 255),   name = "Épica" },
+    ["Firework Launcher"] = { color = Color3.fromRGB(160, 60, 255),   name = "Épica" },
+    ["Glock"]             = { color = Color3.fromRGB(60, 140, 255),   name = "Rara" },
+    ["P226"]              = { color = Color3.fromRGB(60, 140, 255),   name = "Rara" },
+    ["Hunting Rifle"]     = { color = Color3.fromRGB(60, 140, 255),   name = "Rara" },
+    ["Uzi"]               = { color = Color3.fromRGB(60, 140, 255),   name = "Rara" },
+    ["Sawnoff"]           = { color = Color3.fromRGB(60, 140, 255),   name = "Rara" },
 }
 
 local function GetWeaponInfo(toolName)
@@ -55,38 +75,106 @@ local function GetWeaponInfo(toolName)
     return { color = Color3.fromRGB(180, 180, 180), name = "Común" }
 end
 
+-- ==========================================
+-- 🪟 CREAR VENTANA
+-- ==========================================
 local Window = WindUI:CreateWindow({
-    Title = "DESCONOCIDO HUB", Theme = "Dark", Author = "OWER CESAR",
-    Folder = "DesconocidoHub/full_content", Acrylic = false,
-    Transparent = false, NewElements = true, HideSearchBar = false,
-    Icon = LOGO_ID,
-    OpenButton = { Enabled = true, Draggable = true, Title = "DESCONOCIDO HUB", Icon = LOGO_ID, CornerRadius = UDim.new(1), Scale = 0.85 },
+    Title = "DESCONOCIDO HUB",
+    Theme = "Dark",
+    Author = "OWER CESAR",
+    Folder = "DesconocidoHub/full_content",
+    Acrylic = false,
+    Transparent = false,
+    NewElements = true,
+    HideSearchBar = false,
+    OpenButton = {
+        Enabled = true,
+        Draggable = true,
+        Title = "DESCONOCIDO HUB",
+        CornerRadius = UDim.new(1),
+        Scale = 0.85
+    },
     Topbar = { Height = 44, ButtonsType = "Default" }
 })
+
 WindUI:SetTheme("Dark")
 
-local GraciasTab = Window:Tab({ Title = "Gracias", Icon = "heart" })
-local logoFrame = Instance.new("Frame")
-logoFrame.Size = UDim2.new(0, 260, 0, 130)
-logoFrame.BackgroundColor3 = Color3.fromRGB(15, 15, 25)
-logoFrame.BorderSizePixel = 0
-logoFrame.Parent = GraciasTab.Container or Window.Container
-Instance.new("UICorner", logoFrame).CornerRadius = UDim.new(0, 10)
-local logoStroke = Instance.new("UIStroke", logoFrame)
-logoStroke.Color = Color3.fromRGB(120, 40, 255)
-logoStroke.Thickness = 2
-local logoImg = Instance.new("ImageLabel")
-logoImg.Size = UDim2.new(1, -10, 1, -10)
-logoImg.Position = UDim2.new(0, 5, 0, 5)
-logoImg.BackgroundTransparency = 1
-logoImg.Image = LOGO_ID
-logoImg.ScaleType = Enum.ScaleType.Fit
-logoImg.Parent = logoFrame
+-- ==========================================
+-- 🖼️ LOGO EN TODAS LAS PESTAÑAS
+-- ==========================================
+task.spawn(function()
+    task.wait(1.5)
+    pcall(function()
+        local mainGui = nil
+        for _, g in ipairs(CoreGui:GetChildren()) do
+            if g:IsA("ScreenGui") and (g.Name:lower():find("windui") or g.Name:lower():find("wind")) then
+                mainGui = g; break
+            end
+        end
+        if not mainGui then
+            for _, g in ipairs(LocalPlayer:WaitForChild("PlayerGui"):GetChildren()) do
+                if g:IsA("ScreenGui") and (g.Name:lower():find("windui") or g.Name:lower():find("wind")) then
+                    mainGui = g; break
+                end
+            end
+        end
+        if not mainGui then return end
 
-GraciasTab:Paragraph({ Title = "🤍 ¡Gracias por usar el script!", Desc = "Hecho con cariño por OWER CESAR. Disfruta del Aimbot, No Recoil, Visual ESP y Protección de Amigos." })
+        -- Crear banner arriba del menú
+        local contenedor = nil
+        local maxSize = 0
+        for _, obj in ipairs(mainGui:GetDescendants()) do
+            if obj:IsA("Frame") then
+                local area = obj.AbsoluteSize.X * obj.AbsoluteSize.Y
+                if area > maxSize and area > 100000 then
+                    maxSize = area
+                    contenedor = obj
+                end
+            end
+        end
+        if not contenedor then return end
+
+        if contenedor:FindFirstChild("DesconocidoLogoTop") then return end
+
+        local banner = Instance.new("Frame")
+        banner.Name = "DesconocidoLogoTop"
+        banner.Size = UDim2.new(1, 0, 0, 70)
+        banner.Position = UDim2.new(0, 0, 0, 0)
+        banner.BackgroundColor3 = Color3.fromRGB(15, 15, 25)
+        banner.BackgroundTransparency = 0.1
+        banner.BorderSizePixel = 0
+        banner.ZIndex = 5
+        banner.Parent = contenedor
+
+        local bannerStroke = Instance.new("UIStroke", banner)
+        bannerStroke.Color = Color3.fromRGB(120, 40, 255)
+        bannerStroke.Thickness = 2
+
+        local bannerImg = Instance.new("ImageLabel")
+        bannerImg.Size = UDim2.new(1, -20, 1, -10)
+        bannerImg.Position = UDim2.new(0, 10, 0, 5)
+        bannerImg.BackgroundTransparency = 1
+        bannerImg.Image = LOGO_ID
+        bannerImg.ScaleType = Enum.ScaleType.Fit
+        bannerImg.ZIndex = 6
+        bannerImg.Parent = banner
+    end)
+end)
+
+-- ==========================================
+-- 📋 PESTAÑAS
+-- ==========================================
+
+-- 1. GRACIAS
+local GraciasTab = Window:Tab({ Title = "Gracias", Icon = "heart" })
+GraciasTab:Paragraph({
+    Title = "🤍 ¡Gracias por usar el script!",
+    Desc = "Hecho con cariño por OWER CESAR. Disfruta del Aimbot, No Recoil, Visual ESP y Protección de Amigos."
+})
 GraciasTab:Section({ Title = "Créditos" })
 GraciasTab:Paragraph({ Title = "👑 Creador", Desc = "OWER CESAR" })
 
+-- 2. COMBATE
 local CombatTab = Window:Tab({ Title = "Combat", Icon = "target" })
 CombatTab:Section({ Title = "Aimbot Legit & No Recoil" })
 CombatTab:Toggle({ Title = "Activar Aimbot Legit", Value = false, Callback = function(s) getgenv().MortyState.LegitAimbot = s end })
@@ -94,7 +182,9 @@ CombatTab:Slider({ Title = "Suavizado de Aimbot (Smooth)", Value = { Min = 1, Ma
 CombatTab:Toggle({ Title = "Activar No Recoil (Sin Retroceso)", Value = false, Callback = function(s) getgenv().MortyState.NoRecoil = s end })
 CombatTab:Section({ Title = "Botón Flotante" })
 CombatTab:Toggle({ Title = "Mostrar Botón Flotante de Aimbot", Desc = "Muestra un botón aparte para activar/apagar el Aimbot", Value = false, Callback = function(s) getgenv().MortyState.FloatButton = s end })
-CombatTab:Section({ Title = "🛡️ Proteger Amigos (No Aimbot)" })local PlayerToggles = {}
+CombatTab:Section({ Title = "🛡️ Proteger Amigos (No Aimbot)" })
+
+local PlayerToggles = {}
 local function ToggleProtection(player, state)
     if state then getgenv().MortyState.ProtectedPlayers[player] = true
     else getgenv().MortyState.ProtectedPlayers[player] = nil end
@@ -103,7 +193,6 @@ local function AddPlayerToggle(player)
     if PlayerToggles[player] or player == LocalPlayer then return end
     PlayerToggles[player] = CombatTab:Toggle({
         Title = "🛡️ " .. player.DisplayName .. " (@" .. player.Name .. ")",
-        Desc = "ON = NO le apuntes con el aimbot",
         Value = false,
         Callback = function(state) ToggleProtection(player, state) end
     })
@@ -111,19 +200,26 @@ end
 for _, p in ipairs(Players:GetPlayers()) do if p ~= LocalPlayer then AddPlayerToggle(p) end end
 Players.PlayerAdded:Connect(function(p) if p ~= LocalPlayer then AddPlayerToggle(p) end end)
 Players.PlayerRemoving:Connect(function(p) getgenv().MortyState.ProtectedPlayers[p] = nil; PlayerToggles[p] = nil end)
-CombatTab:Button({ Title = "🔄 Refrescar Lista de Jugadores", Desc = "Vuelve a escanear el servidor", Callback = function()
-    for _, p in ipairs(Players:GetPlayers()) do if p ~= LocalPlayer then AddPlayerToggle(p) end end
-    WindUI:Notify({ Title = "Lista Actualizada", Content = "Jugadores escaneados", Duration = 3, Icon = "check" })
-end })
+CombatTab:Button({
+    Title = "🔄 Refrescar Lista de Jugadores",
+    Callback = function()
+        for _, p in ipairs(Players:GetPlayers()) do if p ~= LocalPlayer then AddPlayerToggle(p) end end
+        WindUI:Notify({ Title = "Lista Actualizada", Content = "Jugadores escaneados", Duration = 3, Icon = "check" })
+    end
+})
 
+-- 3. VISUAL
 local VisualTab = Window:Tab({ Title = "Visual", Icon = "eye" })
 VisualTab:Section({ Title = "ESP - Ver Enemigos" })
-VisualTab:Toggle({ Title = "Ver Enemigos", Desc = "Resalta a los enemigos con una caja dorada", Value = false, Callback = function(s) getgenv().MortyState.ESP_Enemies = s end })
-VisualTab:Toggle({ Title = "Ver Nombre", Desc = "Muestra el nombre del jugador arriba de la cabeza", Value = false, Callback = function(s) getgenv().MortyState.ESP_Names = s end })
-VisualTab:Toggle({ Title = "Ver Arma", Desc = "Muestra el arma que lleva y su rareza", Value = false, Callback = function(s) getgenv().MortyState.ESP_Weapons = s end })
+VisualTab:Toggle({ Title = "Ver Enemigos", Value = false, Callback = function(s) getgenv().MortyState.ESP_Enemies = s end })
+VisualTab:Toggle({ Title = "Ver Nombre", Value = false, Callback = function(s) getgenv().MortyState.ESP_Names = s end })
+VisualTab:Toggle({ Title = "Ver Arma", Value = false, Callback = function(s) getgenv().MortyState.ESP_Weapons = s end })
 VisualTab:Section({ Title = "Leyenda de Rarezas" })
-VisualTab:Paragraph({ Title = "🎨 Colores de Rareza", Desc = "🔴 Omega (M249, Anaconda, AWP)\n🟡 Legendaria (AK-47, RPG, Remington, M16, MP5, AUG, Pumpkin Launcher, Crossbow)\n🟣 Épica (Draco, Skorpion, M24, Double Barrel, Firework Launcher)\n🔵 Rara (Glock, P226, Hunting Rifle, Uzi, Sawnoff)" })
+VisualTab:Paragraph({ Title = "🎨 Colores de Rareza", Desc = "🔴 Omega\n🟡 Legendaria\n🟣 Épica\n🔵 Rara" })
 
+-- ==========================================
+-- 🔁 LOOP PRINCIPAL
+-- ==========================================
 task.spawn(function()
     task.wait(1)
     local FloatGui = Instance.new("ScreenGui")
@@ -132,6 +228,7 @@ task.spawn(function()
     FloatGui.Enabled = false
     pcall(function() FloatGui.Parent = CoreGui end)
     if not FloatGui.Parent then FloatGui.Parent = LocalPlayer:WaitForChild("PlayerGui") end
+
     local FloatBtn = Instance.new("TextButton", FloatGui)
     FloatBtn.Size = UDim2.new(0, 130, 0, 40)
     FloatBtn.Position = UDim2.new(0, 20, 0.5, 0)
@@ -147,6 +244,7 @@ task.spawn(function()
     local FloatStroke = Instance.new("UIStroke", FloatBtn)
     FloatStroke.Color = ElectricBlue
     FloatStroke.Thickness = 2
+
     local function updateFloatBtn()
         if getgenv().MortyState.LegitAimbot then
             FloatBtn.Text = "Aimbot: ON"
@@ -165,12 +263,14 @@ task.spawn(function()
         updateFloatBtn()
     end)
     updateFloatBtn()
+
     local ESP_GUI = Instance.new("ScreenGui")
     ESP_GUI.Name = "DesconocidoESP_Gui"
     ESP_GUI.ResetOnSpawn = false
     ESP_GUI.IgnoreGuiInset = true
     pcall(function() ESP_GUI.Parent = CoreGui end)
     if not ESP_GUI.Parent then ESP_GUI.Parent = LocalPlayer:WaitForChild("PlayerGui") end
+
     local ESP_Cache = {}
     local function DestroyESPFor(player)
         local c = ESP_Cache[player]
@@ -186,10 +286,12 @@ task.spawn(function()
         local weaponLabel = Instance.new("TextLabel"); weaponLabel.BackgroundTransparency = 1; weaponLabel.TextColor3 = Color3.fromRGB(255, 255, 255); weaponLabel.TextStrokeTransparency = 0; weaponLabel.TextSize = 12; weaponLabel.Font = Enum.Font.GothamBold; weaponLabel.Size = UDim2.new(0, 140, 0, 14); weaponLabel.Visible = false; weaponLabel.Parent = ESP_GUI; c.weaponLabel = weaponLabel
         ESP_Cache[player] = c; return c
     end
+
     RunService.RenderStepped:Connect(function()
         pcall(function()
             FloatGui.Enabled = getgenv().MortyState.FloatButton
             updateFloatBtn()
+
             if getgenv().MortyState.LegitAimbot then
                 local closest, shortestDist = nil, 130
                 local screenCenter = Vector2.new(Camera.ViewportSize.X / 2, Camera.ViewportSize.Y / 2)
@@ -212,6 +314,7 @@ task.spawn(function()
                     Camera.CFrame = Camera.CFrame:Lerp(targetCF, 1 / math.clamp(getgenv().MortyState.AimbotSmooth, 1, 20))
                 end
             end
+
             if getgenv().MortyState.NoRecoil then
                 local char = LocalPlayer.Character
                 if char then
@@ -221,6 +324,7 @@ task.spawn(function()
                     end end
                 end
             end
+
             local espActive = getgenv().MortyState.ESP_Enemies or getgenv().MortyState.ESP_Names or getgenv().MortyState.ESP_Weapons
             for plr in pairs(ESP_Cache) do if not plr or not plr.Parent then DestroyESPFor(plr) end end
             if not espActive then
@@ -231,6 +335,7 @@ task.spawn(function()
                 end
                 return
             end
+
             for _, p in ipairs(Players:GetPlayers()) do
                 if p ~= LocalPlayer and p.Character then
                     local char = p.Character; local hrp = char:FindFirstChild("HumanoidRootPart"); local head = char:FindFirstChild("Head"); local hum = char:FindFirstChildOfClass("Humanoid")
@@ -257,5 +362,6 @@ task.spawn(function()
             end
         end)
     end)
+
     Players.PlayerRemoving:Connect(function(plr) DestroyESPFor(plr) end)
 end)
