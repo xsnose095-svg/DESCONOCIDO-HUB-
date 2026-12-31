@@ -77,7 +77,7 @@ local function GetWeaponInfo(toolName)
 end
 
 -- ==========================================
--- 🪟 CREAR VENTANA CON KEY SYSTEM (PLATOBOOST)
+-- 🪟 CREAR VENTANA
 -- ==========================================
 local Window = WindUI:CreateWindow({
     Title = "DESCONOCIDO HUB",
@@ -95,19 +95,7 @@ local Window = WindUI:CreateWindow({
         CornerRadius = UDim.new(1),
         Scale = 0.85
     },
-    Topbar = { Height = 44, ButtonsType = "Default" },
-
-    -- 🔑 KEY SYSTEM CON TUS DATOS
-    KeySystem = {
-        Note = "Ingresa tu Key (un solo uso)",
-        API = {
-            {
-                Type = "platoboost",
-                ServiceId = 41430,
-                Secret = "df6aed07-ea9a-4f28-8511-eb6be35337d2",
-            },
-        },
-    },
+    Topbar = { Height = 44, ButtonsType = "Default" }
 })
 
 WindUI:SetTheme("Dark")
